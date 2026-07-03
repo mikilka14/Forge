@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forge</title>
+<!-- iOS home-screen app mode -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forge">
+<meta name="theme-color" content="#050403">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23050403'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23241c0c' stroke='%23c9a43c' stroke-width='4'/%3E%3Cg transform='rotate(45 50 50)'%3E%3Crect x='47' y='32' width='6' height='38' rx='2' fill='%23e6b84c'/%3E%3Crect x='34' y='22' width='32' height='14' rx='3' fill='%23ffdf85'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#050403; --card:rgba(230,184,76,.04); --border:rgba(230,184,76,.14);
+  --text:#f2ecdd; --dim:#8f8672; --faint:#5c5545;
+  --gold:#e6b84c; --gold-b:#ffdf85; --gold-d:#8a6d23;
+  --font:'Inter','SF Pro Display','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono','SF Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--text); font-family:var(--font);
+  background:radial-gradient(1200px 600px at 70% -10%,rgba(230,184,76,.08),transparent),var(--bg);
+  padding:max(24px,env(safe-area-inset-top)) 16px 60px;
+}
+.wrap{max-width:880px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px}
+input,textarea{
+  background:rgba(230,184,76,.05);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:13px;outline:none;
+}
+input[type=number]{text-align:right;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+textarea{width:100%;font-size:14px;line-height:1.7;resize:vertical;background:transparent;border:none;padding:12px 14px}
+button{
+  background:rgba(230,184,76,.07);border:1px solid var(--border);color:var(--text);
+  border-radius:9px;padding:9px 16px;font-family:var(--font);font-weight:600;font-size:13px;cursor:pointer;
+  transition:all .15s;
+}
+button:active{transform:scale(.97)}
+.primary{
+  background:linear-gradient(135deg,#c9a43c,#e6b84c);border:1px solid rgba(255,223,133,.5);
+  color:#1a1404;box-shadow:0 4px 18px rgba(230,184,76,.28);
+}
+.icon-btn{padding:5px 10px;border-radius:7px;font-size:12px}
+.danger{color:#e07a5f}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:32px;font-weight:800;color:var(--gold-b);letter-spacing:.06em;line-height:1;margin:0}
+.sub{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.2em;margin:6px 0 8px;text-transform:uppercase}
+#wname{background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;color:#fff;font-size:15px;font-weight:600;font-family:var(--font);padding:0 0 2px;width:min(280px,60vw)}
+.tabs{display:flex;background:rgba(230,184,76,.05);border-radius:10px;padding:3px;border:1px solid var(--border)}
+.tabs button{border:none;padding:7px 16px;border-radius:8px;background:transparent;color:var(--dim)}
+.tabs button.active{background:rgba(230,184,76,.18);color:var(--gold-b)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-bottom:14px}
+.presets button{text-align:left;padding:10px 12px;border-radius:14px;background:var(--card)}
+.presets .pn{font-weight:600;font-size:13px}
+.presets .pd{font-size:11px;color:var(--dim);margin-top:2px}
+.row{display:flex;gap:8px;margin:12px 0 22px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 22px}
+.stat{padding:12px 16px}
+.stat .k{font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono)}
+.stat .v{font-size:22px;font-weight:700;margin-top:3px;font-family:var(--mono);color:var(--gold-b)}
+.seg{display:flex;align-items:center;gap:10px;padding:11px 14px;flex-wrap:wrap;margin-bottom:8px}
+.seg .kind{font-family:var(--mono);font-size:10px;color:var(--dim);width:66px;text-transform:uppercase;letter-spacing:.1em}
+.seg input{width:56px}
+.seg .sfx{color:var(--faint);font-size:11px;font-family:var(--mono)}
+.seg .ctrl{margin-left:auto;display:flex;gap:4px}
+.graph-card{padding:16px 16px 10px;margin-bottom:12px}
+.graph-title{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.16em;margin-bottom:8px}
+.legend{display:flex;gap:12px;padding:10px 4px 4px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.lib-item{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:10px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal{background:#0d0a04;width:100%;max-width:640px;padding:20px;border:1px solid var(--border);border-radius:14px}
+.modal textarea{background:rgba(230,184,76,.05);border:1px solid var(--border);font-size:11px;line-height:1.5;padding:9px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(230,184,76,.15);border:1px solid rgba(230,184,76,.45);color:var(--gold-b);padding:10px 20px;border-radius:10px;font-family:var(--mono);font-size:13px;backdrop-filter:blur(10px);display:none;z-index:60}
+.hint{font-size:11px;color:var(--faint);font-family:var(--mono);line-height:1.6}
+.hidden{display:none!important}
+svg{display:block;width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="56" height="56" viewBox="0 0 100 100" style="flex-shrink:0;filter:drop-shadow(0 0 10px rgba(230,184,76,.35))">
+        <defs>
+          <radialGradient id="sf" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#241c0c"/><stop offset="100%" stop-color="#0d0a04"/></radialGradient>
+          <linearGradient id="ge" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffdf85"/><stop offset="50%" stop-color="#c9a43c"/><stop offset="100%" stop-color="#8a6d23"/></linearGradient>
+          <linearGradient id="hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffdf85"/><stop offset="100%" stop-color="#c9a43c"/></linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="url(#sf)" stroke="url(#ge)" stroke-width="4"/>
+        <g id="planks"></g>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#c9a43c" stroke-opacity=".45" stroke-width="1.6"/>
+        <g id="rivets"></g>
+        <g transform="rotate(45 50 50)">
+          <rect x="47.2" y="30" width="5.6" height="42" rx="2.4" fill="url(#ge)"/>
+          <rect x="46" y="66" width="8" height="6" rx="2" fill="#8a6d23"/>
+          <rect x="33" y="20" width="34" height="15" rx="3.5" fill="url(#hh)" stroke="#8a6d23" stroke-width="1.4"/>
+          <rect x="37" y="23.5" width="26" height="2.4" rx="1.2" fill="#0d0a04" opacity=".35"/>
+        </g>
+        <circle cx="50" cy="50" r="7.5" fill="none" stroke="#e9c258" stroke-opacity=".5" stroke-width="1.4"/>
+        <circle cx="73" cy="24" r="1.6" fill="#ffdf85"/><circle cx="79" cy="30" r="1.1" fill="#e9c258"/><circle cx="76" cy="18" r=".9" fill="#ffdf85" opacity=".8"/>
+      </svg>
+      <div>
+        <h1>FORGE</h1>
+        <div class="sub">Custom Workout Builder</div>
+        <input id="wname" value="Custom Workout">
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <label class="mono dim" style="display:flex;align-items:center;gap:8px;font-size:12px">
+        FTP <input id="ftp" type="number" value="220" style="width:68px"> <span class="sfx">W</span>
+      </label>
+      <div class="tabs">
+        <button id="tab-build" class="active">Build</button>
+        <button id="tab-library">Library (<span id="libcount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="view-build">
+    <div class="presets" id="presets"></div>
+    <div class="card" style="padding:4px">
+      <textarea id="wtext" rows="4" placeholder="15min warmup
+4x8min sweetspot w/ 4min recovery
+10min cooldown"></textarea>
+    </div>
+    <div class="row">
+      <button class="primary" id="btn-forge">Forge workout</button>
+      <span id="seg-actions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;flex:1">
+        <button data-add="steady">+ Steady</button>
+        <button data-add="intervals">+ Intervals</button>
+        <button data-add="ramp">+ Ramp</button>
+        <button id="btn-save" style="margin-left:auto">Save to library</button>
+      </span>
+    </div>
+    <div id="results" class="hidden">
+      <div class="card graph-card">
+        <div class="graph-title">POWER OUTPUT · TARGET WATTS</div>
+        <div id="pwr-graph"></div>
+      </div>
+      <div class="card graph-card">
+        <div class="graph-title">ZONE PROFILE</div>
+        <div id="zone-graph"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="segs"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="primary" id="btn-zwo">Export .zwo</button>
+        <button id="btn-mrc">Export .mrc</button>
+        <span class="hint">.zwo → TrainingPeaks / Zwift · .mrc → Wahoo app</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-library" class="hidden"></div>
+</div>
+
+<div id="modal" class="modal-bg hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="mono" style="font-size:13px;color:var(--gold-b)" id="modal-fn"></div>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+    <textarea id="modal-content" readonly rows="12" style="width:100%"></textarea>
+    <div class="row" style="margin:12px 0 0">
+      <button class="primary" id="btn-copy">Copy to clipboard</button>
+      <button id="btn-dl">Download file</button>
+    </div>
+    <div class="hint" style="margin-top:10px">Download saves the file directly (Files app on iPhone). Copy works everywhere as fallback.</div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------- logo decorations ----------
+(function(){
+  const planks=document.getElementById("planks"),rivets=document.getElementById("rivets");
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4+Math.PI/8;
+    const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1",50+14*Math.cos(a));l.setAttribute("y1",50+14*Math.sin(a));
+    l.setAttribute("x2",50+43*Math.cos(a));l.setAttribute("y2",50+43*Math.sin(a));
+    l.setAttribute("stroke","#c9a43c");l.setAttribute("stroke-opacity",".28");l.setAttribute("stroke-width","1.4");
+    planks.appendChild(l);
+    const b=i*Math.PI/4;
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",50+40*Math.cos(b));c.setAttribute("cy",50+40*Math.sin(b));c.setAttribute("r","1.8");c.setAttribute("fill","#e9c258");
+    rivets.appendChild(c);
+  }
+})();
+
+// ---------- domain ----------
+const ZONES=[
+  {max:60,name:"Z1",c:"#57503f",g:["#3d3830","#57503f"]},
+  {max:76,name:"Z2",c:"#7a6a3a",g:["#5c5030","#7a6a3a"]},
+  {max:90,name:"Z3",c:"#a3873a",g:["#7d6a2f","#a3873a"]},
+  {max:105,name:"Z4",c:"#c9a43c",g:["#a3873a","#c9a43c"]},
+  {max:120,name:"Z5",c:"#e9c258",g:["#c9a43c","#e9c258"]},
+  {max:999,name:"Z6",c:"#ffdf85",g:["#e9c258","#ffdf85"]},
+];
+const zoneOf=p=>ZONES.find(z=>p<=z.max)||ZONES[5];
+const KEYWORDS=[
+  [/recovery|easy spin/i,50],[/endurance|z2\b/i,65],[/tempo|z3\b/i,85],
+  [/sweet\s*spot|ss\b/i,90],[/threshold|ftp|z4\b/i,100],[/vo2|z5\b/i,118],
+  [/anaerobic|z6\b/i,135],[/sprint/i,160],
+];
+const PRESETS=[
+  {name:"VO2 Build",desc:"Raise ceiling",text:"15min warmup\n5x3min @ 118% w/ 3min @ 50%\n10min @ 65%\n10min cooldown"},
+  {name:"Sweetspot",desc:"FTP volume, time-crunched",text:"12min warmup\n3x12min @ 90% w/ 4min @ 55%\n8min cooldown"},
+  {name:"Threshold",desc:"Push FTP up",text:"15min warmup\n2x15min @ 100% w/ 6min @ 55%\n10min cooldown"},
+  {name:"Endurance",desc:"Aerobic base",text:"10min warmup\n75min @ 68%\n5min cooldown"},
+  {name:"Anaerobic",desc:"Tuesday Worlds prep",text:"15min warmup\n8x1min @ 140% w/ 3min @ 50%\n10min @ 65%\n10min cooldown"},
+  {name:"Recovery",desc:"Legs back",text:"5min @ 45%\n35min @ 52%\n5min @ 45%"},
+];
+
+// ---------- state ----------
+let ftp=parseInt(localStorage.getItem("forge:ftp")||"220");
+let segs=null;
+let library=JSON.parse(localStorage.getItem("forge:library")||"[]");
+let _id=1; const nid=()=>_id++;
+
+// ---------- parser ----------
+function parseDuration(s){
+  const m=s.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h\b|minutes?|mins?|m\b|seconds?|secs?|s\b)/i);
+  if(!m)return null;
+  const v=parseFloat(m[1]),u=m[2].toLowerCase();
+  if(u.startsWith("h"))return v*60;
+  if(u.startsWith("s"))return v/60;
+  return v;
+}
+function parsePower(s,f){
+  const pm=s.match(/(\d+(?:\.\d+)?)\s*%/); if(pm)return Math.round(parseFloat(pm[1]));
+  const wm=s.match(/(\d+)\s*w(?:atts?)?\b/i); if(wm)return Math.round(parseInt(wm[1])/f*100);
+  for(const[k,p]of KEYWORDS)if(k.test(s))return p;
+  return null;
+}
+function parseText(text,f){
+  const out=[];
+  for(const c of text.split(/\n|,|;|\bthen\b/i).map(s=>s.trim()).filter(Boolean)){
+    const iv=c.match(/(\d+)\s*[x×]\s*(.+)/i);
+    if(iv){
+      const parts=iv[2].split(/\bw\/|\bwith\b|\brecovery\b|\brest\b|\boff\b/i);
+      const onMin=parseDuration(parts[0])??3, onPct=parsePower(parts[0],f)??110;
+      const off=parts[1]||"";
+      out.push({id:nid(),kind:"intervals",repeat:parseInt(iv[1]),onMin,onPct,
+        offMin:parseDuration(off)??Math.max(1,Math.round(onMin)),offPct:parsePower(off,f)??50});
+      continue;
+    }
+    const dur=parseDuration(c); if(dur==null)continue;
+    if(/warm\s*up|wu\b/i.test(c)){out.push({id:nid(),kind:"ramp",durMin:dur,pct:45,pctEnd:parsePower(c,f)??75});continue;}
+    if(/cool\s*down|cd\b/i.test(c)){out.push({id:nid(),kind:"ramp",durMin:dur,pct:parsePower(c,f)??70,pctEnd:45});continue;}
+    if(/ramp|build/i.test(c)){
+      const n=[...c.matchAll(/(\d+)\s*%/g)].map(m=>parseInt(m[1]));
+      out.push({id:nid(),kind:"ramp",durMin:dur,pct:n[0]??60,pctEnd:n[1]??90});continue;
+    }
+    out.push({id:nid(),kind:"steady",durMin:dur,pct:parsePower(c,f)??65});
+  }
+  return out;
+}
+
+// ---------- expansion & stats ----------
+function expand(sg){
+  const b=[];
+  for(const s of sg){
+    if(s.kind==="intervals")for(let i=0;i<s.repeat;i++){b.push({min:s.onMin,pct:s.onPct,pctEnd:s.onPct});b.push({min:s.offMin,pct:s.offPct,pctEnd:s.offPct});}
+    else if(s.kind==="ramp")b.push({min:s.durMin,pct:s.pct,pctEnd:s.pctEnd});
+    else b.push({min:s.durMin,pct:s.pct,pctEnd:s.pct});
+  }
+  return b;
+}
+function calcStats(blocks,f){
+  let tm=0,tss=0,kj=0,np4=0;
+  for(const b of blocks){
+    const a=(b.pct+b.pctEnd)/2/100;
+    tm+=b.min; tss+=(b.min/60)*a*a*100; kj+=f*a*b.min*60/1000; np4+=b.min*Math.pow(a,4);
+  }
+  return{totalMin:tm,tss:Math.round(tss),kj:Math.round(kj),if:tm?Math.pow(np4/tm,.25).toFixed(2):"0.00"};
+}
+const fmt=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}h ${String(mm).padStart(2,"0")}m`:`${mm}m`;};
+
+// ---------- exporters ----------
+function toZwo(sg,name,f){
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  let body="";
+  sg.forEach((s,i)=>{
+    if(s.kind==="intervals")body+=`    <IntervalsT Repeat="${s.repeat}" OnDuration="${Math.round(s.onMin*60)}" OffDuration="${Math.round(s.offMin*60)}" OnPower="${(s.onPct/100).toFixed(2)}" OffPower="${(s.offPct/100).toFixed(2)}"/>\n`;
+    else if(s.kind==="ramp"){
+      const tag=i===0?"Warmup":i===sg.length-1?"Cooldown":"Ramp";
+      body+=`    <${tag} Duration="${Math.round(s.durMin*60)}" PowerLow="${(s.pct/100).toFixed(2)}" PowerHigh="${(s.pctEnd/100).toFixed(2)}"/>\n`;
+    } else body+=`    <SteadyState Duration="${Math.round(s.durMin*60)}" Power="${(s.pct/100).toFixed(2)}"/>\n`;
+  });
+  return `<workout_file>\n  <author>Forge</author>\n  <name>${esc(name)}</name>\n  <description>FTP ${f}W</description>\n  <sportType>bike</sportType>\n  <workout>\n${body}  </workout>\n</workout_file>`;
+}
+function toMrc(sg,name){
+  const blocks=expand(sg); let t=0,rows="";
+  for(const b of blocks){rows+=`${t.toFixed(2)}\t${b.pct}\n`;t+=b.min;rows+=`${t.toFixed(2)}\t${b.pctEnd}\n`;}
+  return `[COURSE HEADER]\nVERSION = 2\nUNITS = ENGLISH\nDESCRIPTION = ${name}\nFILE NAME = ${name}.mrc\nMINUTES PERCENT\n[END COURSE HEADER]\n[COURSE DATA]\n${rows}[END COURSE DATA]`;
+}
+
+// ---------- rendering ----------
+const $=id=>document.getElementById(id);
+function render(){
+  $("libcount").textContent=library.length;
+  if(!segs){$("results").classList.add("hidden");$("seg-actions").classList.add("hidden");return;}
+  $("results").classList.remove("hidden");
+  $("seg-actions").classList.remove("hidden");
+  $("seg-actions").style.display="flex";
+  const blocks=expand(segs), st=calcStats(blocks,ftp);
+  renderPower(blocks); renderZones(blocks); renderStats(st); renderSegs();
+}
+function renderStats(st){
+  $("stats").innerHTML=[["Duration",fmt(st.totalMin)],["TSS",st.tss],["IF",st.if],["Est. kJ",st.kj]]
+    .map(([k,v])=>`<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+function renderPower(blocks){
+  const W=800,H=220,pL=46,pB=24,pT=12;
+  const total=blocks.reduce((a,b)=>a+b.min,0)||1;
+  const maxW=Math.max(ftp*1.3,...blocks.map(b=>Math.max(b.pct,b.pctEnd)/100*ftp))*1.08;
+  const xOf=m=>pL+m/total*(W-pL-8), yOf=w=>pT+(1-w/maxW)*(H-pT-pB);
+  let t=0,pts=[];
+  for(const b of blocks){pts.push([xOf(t),yOf(b.pct/100*ftp)],[xOf(t+b.min),yOf(b.pctEnd/100*ftp)]);t+=b.min;}
+  const d=pts.length?`M ${pts[0][0]} ${pts[0][1]} `+pts.slice(1).map(p=>`L ${p[0]} ${p[1]}`).join(" "):"";
+  const area=d?`${d} L ${xOf(total)} ${yOf(0)} L ${xOf(0)} ${yOf(0)} Z`:"";
+  const step=maxW>400?100:50; let grid="";
+  for(let w=step;w<maxW;w+=step)grid+=`<line x1="${pL}" y1="${yOf(w)}" x2="${W-8}" y2="${yOf(w)}" stroke="rgba(230,184,76,.08)"/><text x="${pL-6}" y="${yOf(w)+3}" text-anchor="end" fill="#8f8672" font-size="10" font-family="var(--mono)">${w}W</text>`;
+  const ts=total>90?30:total>45?15:10; let ticks="";
+  for(let m=ts;m<total;m+=ts)ticks+=`<text x="${xOf(m)}" y="${H-6}" text-anchor="middle" fill="#5c5545" font-size="10" font-family="var(--mono)">${m}m</text>`;
+  $("pwr-graph").innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e6b84c" stop-opacity=".35"/><stop offset="100%" stop-color="#e6b84c" stop-opacity=".02"/></linearGradient></defs>
+    ${grid}${ticks}
+    <line x1="${pL}" y1="${yOf(ftp)}" x2="${W-8}" y2="${yOf(ftp)}" stroke="#ffdf85" stroke-opacity=".55" stroke-dasharray="7 6"/>
+    <text x="${W-12}" y="${yOf(ftp)-5}" text-anchor="end" fill="#ffdf85" font-size="11" font-family="var(--mono)">FTP ${ftp}W</text>
+    <path d="${area}" fill="url(#pa)"/>
+    <path d="${d}" fill="none" stroke="#e6b84c" stroke-width="2.2" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(230,184,76,.45))"/>
+  </svg>`;
+}
+function renderZones(blocks){
+  const W=800,H=170;
+  const total=blocks.reduce((a,b)=>a+b.min,0)||1;
+  const maxP=Math.max(130,...blocks.map(b=>Math.max(b.pct,b.pctEnd)));
+  let x=0,shapes="";
+  const defs=ZONES.map((z,i)=>`<linearGradient id="zg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${z.g[1]}" stop-opacity=".95"/><stop offset="100%" stop-color="${z.g[0]}" stop-opacity=".5"/></linearGradient>`).join("");
+  for(const b of blocks){
+    const w=b.min/total*W, y1=H-b.pct/maxP*H, y2=H-b.pctEnd/maxP*H;
+    const zi=ZONES.indexOf(zoneOf(Math.max(b.pct,b.pctEnd)));
+    shapes+=`<polygon points="${x+.6},${H} ${x+.6},${y1} ${x+w-.6},${y2} ${x+w-.6},${H}" fill="url(#zg${zi})"/>`;
+    x+=w;
+  }
+  const fy=H-100/maxP*H;
+  $("zone-graph").innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${shapes}<line x1="0" y1="${fy}" x2="${W}" y2="${fy}" stroke="#ffdf85" stroke-opacity=".5" stroke-dasharray="7 6"/></svg>`;
+  $("legend").innerHTML=ZONES.map(z=>`<span><i style="background:${z.c}"></i>${z.name}</span>`).join("");
+}
+function numIn(v,cb,sfx){
+  const wrap=document.createElement("span");wrap.style.cssText="display:inline-flex;align-items:center;gap:4px";
+  const i=document.createElement("input");i.type="number";i.value=v;i.style.width="56px";
+  i.addEventListener("change",()=>{cb(parseFloat(i.value)||0);render();});
+  wrap.appendChild(i);
+  if(sfx){const s=document.createElement("span");s.className="sfx";s.textContent=sfx;wrap.appendChild(s);}
+  return wrap;
+}
+function renderSegs(){
+  const host=$("segs");host.innerHTML="";
+  segs.forEach((s,idx)=>{
+    const zc=zoneOf(s.kind==="intervals"?s.onPct:Math.max(s.pct,s.pctEnd??s.pct)).c;
+    const row=document.createElement("div");
+    row.className="card seg";row.style.borderLeft=`3px solid ${zc}`;
+    const kind=document.createElement("span");kind.className="kind";kind.textContent=s.kind;row.appendChild(kind);
+    const body=document.createElement("span");body.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap";
+    if(s.kind==="intervals"){
+      body.appendChild(numIn(s.repeat,v=>s.repeat=v,"×"));
+      body.appendChild(numIn(s.onMin,v=>s.onMin=v,"min @"));
+      body.appendChild(numIn(s.onPct,v=>s.onPct=v,"%"));
+      const sl=document.createElement("span");sl.className="sfx";sl.textContent="/";body.appendChild(sl);
+      body.appendChild(numIn(s.offMin,v=>s.offMin=v,"min @"));
+      body.appendChild(numIn(s.offPct,v=>s.offPct=v,"%"));
+    }else{
+      body.appendChild(numIn(s.durMin,v=>s.durMin=v,"min @"));
+      body.appendChild(numIn(s.pct,v=>s.pct=v,"%"));
+      if(s.kind==="ramp"){
+        const ar=document.createElement("span");ar.className="sfx";ar.textContent="→";body.appendChild(ar);
+        body.appendChild(numIn(s.pctEnd,v=>s.pctEnd=v,"%"));
+      }
+    }
+    row.appendChild(body);
+    const ctrl=document.createElement("span");ctrl.className="ctrl";
+    const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.className="icon-btn"+(cls?" "+cls:"");b.textContent=txt;b.onclick=fn;return b;};
+    ctrl.appendChild(mk("↑",()=>{if(idx>0){[segs[idx-1],segs[idx]]=[segs[idx],segs[idx-1]];render();}}));
+    ctrl.appendChild(mk("↓",()=>{if(idx<segs.length-1){[segs[idx+1],segs[idx]]=[segs[idx],segs[idx+1]];render();}}));
+    ctrl.appendChild(mk("✕",()=>{segs.splice(idx,1);render();},"danger"));
+    row.appendChild(ctrl);
+    host.appendChild(row);
+  });
+}
+function renderLibrary(){
+  const host=$("view-library");
+  if(!library.length){host.innerHTML=`<div class="card" style="padding:28px;text-align:center;color:var(--dim);font-size:14px">No saved workouts yet. Forge one and hit Save — it'll be here next session.</div>`;return;}
+  host.innerHTML="";
+  library.forEach((w,i)=>{
+    const row=document.createElement("div");row.className="card lib-item";
+    row.innerHTML=`<div style="flex:1"><div style="font-weight:600;font-size:15px">${w.name}</div>
+      <div class="mono dim" style="font-size:11px;margin-top:2px">${fmt(w.min)} · TSS ${w.tss} · ${new Date(w.savedAt).toLocaleDateString()}</div></div>`;
+    const load=document.createElement("button");load.className="primary";load.textContent="Load";
+    load.onclick=()=>{$("wname").value=w.name;segs=w.segs.map(s=>({...s,id:nid()}));switchTab("build");render();};
+    const del=document.createElement("button");del.className="icon-btn danger";del.textContent="✕";
+    del.onclick=()=>{library.splice(i,1);persistLib();renderLibrary();render();};
+    row.appendChild(load);row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+
+// ---------- persistence, tabs, toast ----------
+function persistLib(){localStorage.setItem("forge:library",JSON.stringify(library));$("libcount").textContent=library.length;}
+function switchTab(t){
+  $("tab-build").classList.toggle("active",t==="build");
+  $("tab-library").classList.toggle("active",t==="library");
+  $("view-build").classList.toggle("hidden",t!=="build");
+  $("view-library").classList.toggle("hidden",t!=="library");
+  if(t==="library")renderLibrary();
+}
+let toastT;
+function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",1800);}
+
+// ---------- export modal ----------
+let modalData=null;
+function openModal(filename,content){modalData={filename,content};$("modal-fn").textContent=filename;$("modal-content").value=content;$("modal").classList.remove("hidden");}
+function closeModal(){$("modal").classList.add("hidden");}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+$("btn-copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(modalData.content);toast("Copied to clipboard");}
+  catch{const ta=$("modal-content");ta.select();document.execCommand("copy");toast("Copied");}
+};
+$("btn-dl").onclick=()=>{
+  const blob=new Blob([modalData.content],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=modalData.filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast("Downloading…");
+};
+
+// ---------- wire up ----------
+$("ftp").value=ftp;
+$("ftp").addEventListener("change",()=>{ftp=parseInt($("ftp").value)||220;localStorage.setItem("forge:ftp",String(ftp));render();});
+$("presets").innerHTML="";
+PRESETS.forEach(p=>{
+  const b=document.createElement("button");
+  b.innerHTML=`<div class="pn">${p.name}</div><div class="pd">${p.desc}</div>`;
+  b.onclick=()=>{$("wtext").value=p.text;$("wname").value=p.name;segs=parseText(p.text,ftp);render();};
+  $("presets").appendChild(b);
+});
+$("wtext").value=PRESETS[0].text;
+$("btn-forge").onclick=()=>{const p=parseText($("wtext").value,ftp);if(p.length){segs=p;render();}else toast("Nothing parseable — check format");};
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.add;
+  const base=k==="intervals"?{id:nid(),kind:k,repeat:4,onMin:3,onPct:110,offMin:3,offPct:50}
+    :k==="ramp"?{id:nid(),kind:k,durMin:10,pct:50,pctEnd:75}
+    :{id:nid(),kind:k,durMin:10,pct:65};
+  segs=[...(segs||[]),base];render();
+});
+$("btn-save").onclick=()=>{
+  if(!segs)return;
+  const name=$("wname").value||"Untitled";
+  const st=calcStats(expand(segs),ftp);
+  library=[{name,segs:JSON.parse(JSON.stringify(segs)),savedAt:Date.now(),tss:st.tss,min:st.totalMin},...library.filter(w=>w.name!==name)];
+  persistLib();toast("Forged & saved");
+};
+$("btn-zwo").onclick=()=>openModal(`${($("wname").value||"workout").replace(/\s+/g,"_")}.zwo`,toZwo(segs,$("wname").value,ftp));
+$("btn-mrc").onclick=()=>openModal(`${($("wname").value||"workout").replace(/\s+/g,"_")}.mrc`,toMrc(segs,$("wname").value));
+$("tab-build").onclick=()=>switchTab("build");
+$("tab-library").onclick=()=>switchTab("library");
+render();
+</script>
+</body>
+</html>
